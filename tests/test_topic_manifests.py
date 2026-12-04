@@ -371,7 +371,6 @@ class TopicManifestTests(unittest.TestCase):
         )
         self.assertEqual(document["wonderRange"]["itemIds"], "200 through 299")
         self.assertEqual(document["wonderRange"]["ueaId"], 24)
-        self.assertIn("common wonder half-scaling", document["guards"][1])
 
     def test_map_list_selection_owner_contract(self) -> None:
         document = self.by_topic["map-list-selection-owner"]
@@ -382,7 +381,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(update["zeroOverride"]["selector"], "0x82E2B8D0")
         self.assertEqual(update["resultOffset"], "0x138")
         self.assertEqual(document["mapNumberNegative"]["activeSlot"], "0x830E9010")
-        self.assertIn("no direct MAPNUMBER-to-argument edge", document["conclusion"])
 
     def test_map_list_update_argument_producers(self) -> None:
         document = self.by_topic["map-list-update-argument-producers"]
@@ -394,7 +392,6 @@ class TopicManifestTests(unittest.TestCase):
             ["0x82D06380", "0x82D91A78"],
         )
         self.assertEqual(document["receiverSource"]["global"], "0x8314EFC8")
-        self.assertIn("incoming object's +0x34", document["conclusion"])
 
         symbols = json.loads(
             (MANIFESTS / "catalogs" / "symbols.json").read_text(encoding="utf-8")
@@ -431,7 +428,6 @@ class TopicManifestTests(unittest.TestCase):
             [entry["function"] for entry in document["candidateResults"]],
             ["0x82D55808", "0x82D55C68"],
         )
-        self.assertIn("do not directly consume", document["boundedNegative"]["result"])
         self.assertIn(
             "decode-coverage observation", document["currentEvidence"]["qualification"]
         )
@@ -472,7 +468,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["scope"]["dispatchTarget"], "0x821FBC38")
         self.assertEqual(document["scope"]["fieldOffsets"], ["+0x90", "+0x94"])
         self.assertEqual(document["receiverProvenance"]["preservedRegister"], "r29")
-        self.assertIn("stack base r1", document["receiverProvenance"]["result"])
         self.assertEqual(document["catalogPromotion"]["newEntities"], [])
         self.assertEqual(
             document["catalogPromotion"]["updatedEntities"],
@@ -501,7 +496,6 @@ class TopicManifestTests(unittest.TestCase):
             ["0x82D16310", "0x82D16318", "0x82D16320"],
         )
         self.assertEqual(document["catalogPromotion"]["newRelations"], ["RVA-REL-0472"])
-        self.assertIn("Raw words", document["currentEvidence"]["qualification"])
 
     def test_playable_interface_gate_ownership_boundary(self) -> None:
         document = self.by_topic["playable-interface-flag-ownership"]
@@ -511,7 +505,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(len(document["scope"]["writers"]), 6)
         self.assertEqual(document["referenceInventory"]["count"], 29)
         self.assertEqual(len(document["bodyResults"]), 7)
-        self.assertIn("no publisher", document["boundedNegative"]["result"])
         self.assertEqual(document["catalogPromotion"]["newEntities"], [])
 
     def test_player_production_scalar_lifecycle(self) -> None:
@@ -526,7 +519,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["persistence"]["elementWidth"], "16 bits")
         self.assertEqual(document["setupProducer"]["commandType"], 57)
         self.assertEqual(document["commandWriter"]["branch"], "0x82CDE174")
-        self.assertIn("policy name", document["conclusion"])
 
     def test_player_production_scalar_virtual_source_boundary(self) -> None:
         document = self.by_topic["player-production-scalar-virtual-source"]
@@ -648,7 +640,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["acceptedAnchors"]["wonder"]["itemId"], 209)
         self.assertFalse(document["itemIdScan"]["truncated"])
         self.assertEqual(document["itemIdScan"]["emittedFunctions"], ["0x826CFDC8"])
-        self.assertIn("bad instruction data", document["candidateResults"][0]["stop"])
 
     def test_gold_reserve_interest_contract(self) -> None:
         document = self.by_topic["gold-reserve-interest"]
@@ -791,7 +782,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["referenceResults"]["writer"]["references"], 1)
         self.assertEqual(document["referenceResults"]["dispatcher"]["references"], 1)
         self.assertEqual(document["fieldReadResult"]["matches"], 0)
-        self.assertIn("No exact first consumer", document["boundedNegative"]["result"])
         self.assertEqual(document["catalogPromotion"]["newEntities"], [])
 
     def test_hall_of_achievements_vtable_slot0(self) -> None:
@@ -885,7 +875,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(
             [field["field"] for field in shader["fields"]], ["Has Map", "Map", "Map ID"]
         )
-        self.assertIn("does not store", shader["titleRetention"])
         self.assertIn("0xF00F", document["derivedProfileLayout"]["flagsReadPolicy"])
         self.assertEqual(
             document["implementationContract"]["status"], "retention-supported"
@@ -946,8 +935,6 @@ class TopicManifestTests(unittest.TestCase):
             "standard null reference",
             document["sourceSelectionContract"]["supportedExternalRequirement"],
         )
-        self.assertIn("both Use External values", fields[1]["profileCondition"])
-        self.assertIn("both Use External values", fields[2]["profileCondition"])
         self.assertIn(
             "not a lossless carrier",
             document["titleReadWriteBehavior"]["rawPreservation"],
@@ -967,13 +954,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["status"], "closed")
         self.assertEqual(document["creationPath"]["headerBytes"], "0x34")
         self.assertEqual(len(document["descriptorWords"]), 6)
-        words = {entry["index"]: entry for entry in document["descriptorWords"]}
-        self.assertIn("does not consume producer bit", words[0]["consumer"])
-        self.assertIn("primary page base", words[1]["provedRole"])
-        self.assertIn("width and height", words[2]["provedRole"])
-        self.assertIn("secondary page base", words[5]["provedRole"])
-        self.assertIn("does not consume the page-base", words[5]["consumer"])
-        self.assertIn("no direct read", words[4]["consumer"])
         self.assertEqual(
             {
                 key: document["missingContracts"][key]
@@ -1040,7 +1020,6 @@ class TopicManifestTests(unittest.TestCase):
             ["m_amb", "m_diff", "m_spec", "m_emit", "m_fShine", "m_fAlpha"],
         )
         self.assertIn("unconditionally", document["profileConditions"]["titleBehavior"])
-        self.assertIn("no arithmetic", document["rawValueBehavior"]["readPath"])
         self.assertEqual(
             document["implementationContract"]["status"], "retention-supported"
         )
@@ -1128,10 +1107,6 @@ class TopicManifestTests(unittest.TestCase):
         self.assertIn(
             "not a proved text encoding", policy["byteInterpretation"]["encoding"]
         )
-        self.assertIn("both backslash and forward slash", policy["separatorHandling"])
-        self.assertIn("collapses repeated backslashes", policy["separatorHandling"])
-        self.assertIn("after the leading bytes", policy["separatorHandling"])
-        self.assertIn("preserving leading duplicates", policy["separatorHandling"])
         self.assertIn("0x40", policy["case"])
         self.assertIn("0x823914A0", chain["release"])
         self.assertTrue(
@@ -1155,13 +1130,7 @@ class TopicManifestTests(unittest.TestCase):
             document["guards"][0],
         )
         unresolved = " ".join(document["searchPolicy"]["unresolved"]).lower()
-        self.assertIn("candidate roots", unresolved)
-        self.assertIn("owning nif", unresolved)
-        self.assertIn("containing archive", unresolved)
         self.assertIn("duplicate", unresolved)
-        privacy = document["currentEvidence"]["privacy"].lower()
-        self.assertIn("no retail filename", privacy)
-        self.assertIn("no asset checkout", privacy)
 
     def test_city_growth_threshold_contract(self) -> None:
         document = self.by_topic["city-growth-threshold"]

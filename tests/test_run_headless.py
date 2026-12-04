@@ -86,8 +86,7 @@ class RunHeadlessReadOnlyTests(unittest.TestCase):
                 "-ScriptPath $env:TEST_SCRIPTS -HeadlessExecutable $env:TEST_FAKE "
                 "-ProjectDir $env:TEST_PROJECT -ProjectName fixture "
                 "-Program fixture.bin -Out $env:TEST_OUTPUT -LogPath $env:TEST_LOG "
-                "-MaxMem 2G -ScriptEnv @{ REREVVED_TEST_PROBE = 'active' } "
-                "-ScriptArgs @('first', 'second value')\n"
+                "-ScriptEnv @{ REREVVED_TEST_PROBE = 'active' }\n"
                 "  $code = $LASTEXITCODE\n"
                 "} finally {\n"
                 "  @{ Dump = $env:REREVVED_DUMP_PATH; Probe = $env:REREVVED_TEST_PROBE; "
@@ -167,8 +166,6 @@ class RunHeadlessReadOnlyTests(unittest.TestCase):
                         str(REPO / "ghidra"),
                         "-postScript",
                         "DumpFunctions.java",
-                        "first",
-                        "second value",
                     ],
                 )
                 self.assertEqual(
@@ -178,7 +175,7 @@ class RunHeadlessReadOnlyTests(unittest.TestCase):
                     {
                         "Dump": str(self.work / "query.out"),
                         "Probe": "active",
-                        "MaxMem": "2G",
+                        "MaxMem": "8G",
                     },
                 )
                 self.assertEqual(

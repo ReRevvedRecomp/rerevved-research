@@ -22,17 +22,14 @@ param(
     [Parameter(Mandatory = $true)][string]$Script,
     [string[]]$ScriptPath,
     [hashtable]$ScriptEnv = @{},
-    [string[]]$ScriptArgs,
     [string]$Out,
     [switch]$ReadOnly,
-    [switch]$Analyze,
     [string]$GhidraHome = $env:REREVVED_GHIDRA_HOME,
     [string]$HeadlessExecutable,
     [string]$ProjectDir = $env:REREVVED_GHIDRA_PROJECTS,
     [string]$ProjectName = $env:REREVVED_GHIDRA_PROJECT,
     [string]$Program = $env:REREVVED_GHIDRA_PROGRAM,
     [string]$JavaHome = $env:REREVVED_GHIDRA_JAVA_HOME,
-    [string]$MaxMem = '8G',
     [string]$LogPath
 )
 
@@ -119,7 +116,7 @@ if ($Out -and [System.StringComparer]::OrdinalIgnoreCase.Equals($Out, $LogPath))
 
 $saved = @{}
 $applied = @{
-    'GHIDRA_HEADLESS_MAXMEM' = $MaxMem
+    'GHIDRA_HEADLESS_MAXMEM' = '8G'
     'GHIDRA_JAVA_OPTIONS'    = '-Dlog4j.skipJansi=true'
 }
 if ($JavaHome) {
@@ -130,13 +127,12 @@ if ($JavaHome) {
 foreach ($key in $ScriptEnv.Keys) { $applied[$key] = [string]$ScriptEnv[$key] }
 
 $headlessArgs = @($ProjectDir, $ProjectName, '-process', $Program)
-if (-not $Analyze) { $headlessArgs += '-noanalysis' }
+$headlessArgs += '-noanalysis'
 $headlessArgs += '-readOnly'
 $headlessArgs += @(
     '-scriptPath', ($ScriptPath -join [System.IO.Path]::PathSeparator),
     '-postScript', $Script
 )
-if ($ScriptArgs) { $headlessArgs += $ScriptArgs }
 
 try {
     foreach ($key in $applied.Keys) {

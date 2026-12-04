@@ -591,14 +591,6 @@ def _render_achievement_document(text: str, data: ReferenceData) -> str:
     )
 
 
-def render_document(text: str, data: ReferenceData) -> str:
-    if BONUS_TABLE_BEGIN in text or BONUS_TABLE_END in text:
-        text = _render_civilization_document(text, data)
-    if ACHIEVEMENT_TABLE_BEGIN in text or ACHIEVEMENT_TABLE_END in text:
-        text = _render_achievement_document(text, data)
-    return text
-
-
 def check_repository(repo: Path) -> ReferenceData:
     data = load_reference_data(repo)
     documents = (

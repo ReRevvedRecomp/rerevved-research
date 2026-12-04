@@ -12,9 +12,9 @@
 #>
 [CmdletBinding()]
 param(
-    [Alias('ProjectDir')][string]$DisposableProjectDir,
-    [Alias('ProjectName')][string]$DisposableProjectName,
-    [Alias('OutputPath')][string]$Out,
+    [string]$DisposableProjectDir,
+    [string]$DisposableProjectName,
+    [string]$Out,
     [Parameter(Mandatory = $false)][string]$LogPath,
     [string]$GhidraHome = $env:REREVVED_GHIDRA_HOME,
     [string]$HeadlessExecutable,

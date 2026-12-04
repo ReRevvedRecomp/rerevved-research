@@ -392,6 +392,9 @@ class TopicManifestTests(unittest.TestCase):
             ["0x82D06380", "0x82D91A78"],
         )
         self.assertEqual(document["receiverSource"]["global"], "0x8314EFC8")
+        self.assertRegex(
+            document["producers"][1]["arguments"]["r4"], r"incoming object \+0x34\b"
+        )
 
         symbols = json.loads(
             (MANIFESTS / "catalogs" / "symbols.json").read_text(encoding="utf-8")
@@ -468,6 +471,7 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["scope"]["dispatchTarget"], "0x821FBC38")
         self.assertEqual(document["scope"]["fieldOffsets"], ["+0x90", "+0x94"])
         self.assertEqual(document["receiverProvenance"]["preservedRegister"], "r29")
+        self.assertRegex(document["receiverProvenance"]["result"], r"\bstack base r1\b")
         self.assertEqual(document["catalogPromotion"]["newEntities"], [])
         self.assertEqual(
             document["catalogPromotion"]["updatedEntities"],
@@ -954,6 +958,10 @@ class TopicManifestTests(unittest.TestCase):
         self.assertEqual(document["status"], "closed")
         self.assertEqual(document["creationPath"]["headerBytes"], "0x34")
         self.assertEqual(len(document["descriptorWords"]), 6)
+        self.assertEqual(
+            sorted(entry["index"] for entry in document["descriptorWords"]),
+            [0, 1, 2, 3, 4, 5],
+        )
         self.assertEqual(
             {
                 key: document["missingContracts"][key]

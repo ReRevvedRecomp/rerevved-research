@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "id": "RVA-F-0423",
+  "topic": "government-effects",
+  "status": "open",
+  "confidence": "strong",
+  "image": "image.json",
+  "question": "Where is each player's government stored, which values does it take, and what does each selected current-image branch on that value do?",
+  "scope": {
+    "global": "0x830ED3D8, eight 32-bit words indexed by player",
+    "functions": [
+      "0x82D13978",
+      "0x82CF2230",
+      "0x82CD9970",
+      "0x82CEBC38",
+      "0x82D1EAB0",
+      "0x82CF0070",
+      "0x82CDDF08",
+      "0x82CCE880",
+      "0x82CD4798",
+      "0x82D259E8",
+      "0x82D17AE0",
+      "0x82CB6E48",
+      "0x82CB44E0",
+      "0x82CBF570",
+      "0x82D00C78"
+    ],
+    "boundary": "A linear constant scan of the pinned image found 40 materializations of the array base and the indexed accesses reached from them through registers and stack slots. The branches listed under effects were read as raw instruction windows. Accesses through a computed base, a helper return or a pointer argument are not excluded. Text-format arguments, save transfer, setup and interface readers are listed by role only."
+  },
+  "dependencies": [
+    {
+      "topic": "civilization-bonus-storage",
+      "use": "Provides ActiveCivilizationBonusLookup 0x82CF0CB0 and the player era array used beside the government word."
+    },
+    {
+      "topic": "stonehenge-temple-contribution",
+      "use": "Provides the Temple and Cathedral culture path that the Communism branch bypasses."
+    },
+    {
+      "topic": "library-city-yield-writers",
+      "use": "Provides the Library and University science multipliers that the Fundamentalism branch bypasses."
+    },
+    {
+      "topic": "palace-culture-government",
+      "use": "Holds the Palace culture term and its Democracy and Monarchy conditions."
+    }
+  ],
+  "storage": {
+    "array": "0x830ED3D8 + 4*player",
+    "values": {
+      "0": "Anarchy",
+      "1": "Despotism",
+      "2": "Monarchy",
+      "3": "Communism",
+      "4": "Democracy",
+      "5": "Republic",
+      "6": "Fundamentalism"
+    },
+    "valueEvidence": "The word is passed unchanged as the index argument of government-name format tokens (for example r5 at 0x82CEB220 and 0x82E85F68), and the retail text database lists seven names in this order. Seven interface name strings at 0x82126788..0x821267CC follow the same order, and the jump tables at 0x82CC8054 and 0x82CC80EC bound the value at 6. Independent branch evidence agrees for 4 (war refusal text), 6 (the attack label at 0x82156ED4), 0 (the clearing block beside the Anarchy-immunity UEA 42) and 5 (the Settlers population cost).",
+    "valueQualification": "The token expansion inside the text formatter 0x82E6A3E0 and 0x82E6A430 is not traced, so the names for 1, 2 and 3 rest on list order and on the Monarchy and Communism effects matching their descriptions.",
+    "writers": [
+      "0x82CDFE14 stores the requested value in the set-government command arm of 0x82CDDF08.",
+      "0x82D1A484 and 0x82D1A668 store in 0x82D1A328.",
+      "0x82D05F4C fills eight words during state reset in 0x82D05D50.",
+      "0x82D2304C stores during game setup in 0x82D217C8.",
+      "0x82CC5164 and 0x82CC5188 pass the base and count 8 to the save transfer helpers."
+    ],
+    "qualification": "The revolution sequence in 0x82D1A328 and the turn on which Anarchy ends are not traced."
+  },
+  "effects": {
+    "anarchy": [
+      {
+        "address": "0x82D15314..0x82D1536C",
+        "function": "0x82D13978",
+        "result": "When city word +0x24 has bit 0x8 clear, a government word of 0 and a zero cumulative UEA 42 result select the clearing block; a set bit selects it directly. The block zeroes city halfwords +0x40, +0x42, +0x44 and +0x46 and the matching locals. City +0x48, the culture value stored at 0x82D152F0, and its owner row addition at 0x82D15310 precede the block and are not cleared.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82CF00D8",
+        "function": "0x82CF0070",
+        "result": "The city predicate returns 0 when the acting player's government word is 0. Its other rejections cover the same team, city flag 0x4000, a Barbarian owner, an original-owner Palace city and Cathedral or City Walls conditions, which fits a culture-flip eligibility test.",
+        "confidence": "candidate"
+      }
+    ],
+    "despotism": [
+      {
+        "address": "0x82D20DD4..0x82D20E34",
+        "function": "0x82D1EAB0",
+        "result": "The Calendar stores clamp(trunc(X/30), 0, 6) to 0x830ED4C4 + 4*player, where X is a per-player word first clamped to 0..209. Unless the government word equals 1 it then subtracts 0x830ECBC4 + 4*player. The Barbarian player receives 1. Later code clamps to 0..6 again and clears bit 0.",
+        "confidence": "candidate",
+        "qualification": "The stored level matches the seven citizen refinement labels in the text database, and the subtracted word is the count recorded after nuclear use. Neither name is proved here."
+      }
+    ],
+    "monarchy": [
+      {
+        "address": "0x82D150C4..0x82D150E4",
+        "function": "0x82D13978",
+        "result": "Doubles the Palace culture term.",
+        "confidence": "strong"
+      }
+    ],
+    "communism": [
+      {
+        "address": "0x82D14C44..0x82D14C5C",
+        "function": "0x82D13978",
+        "result": "Production in r26 becomes P + trunc(P/2), signed toward zero. The block follows the Factory multiplier at 0x82D148D8..0x82D14910 and precedes the Modern era conversion at 0x82D14DD4.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82D14F24..0x82D14F28",
+        "function": "0x82D13978",
+        "result": "Branches past the whole Temple and Cathedral culture block: twice population for a Cathedral, or population for a Temple plus trunc(population/2) under indexed Wonder 3. Later culture terms still apply.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82CB59B4, 0x82CB5F7C",
+        "function": "0x82CB44E0",
+        "result": "The AI valuation zeroes a local score before the indexed Wonder 3 and 33 queries when the government word is 3.",
+        "confidence": "candidate"
+      }
+    ],
+    "democracy": [
+      {
+        "address": "0x82D14C60..0x82D14C80",
+        "function": "0x82D13978",
+        "result": "Science in r20 and Gold in r24 each become V + trunc(V/2). The block follows the Library and University science multipliers, the Gold building multipliers at 0x82D1484C..0x82D148AC and cumulative UEA 25, and precedes the indexed Wonder 13 and 16 Gold doublings at 0x82D14C84..0x82D14CC0.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82D1506C..0x82D15070",
+        "function": "0x82D13978",
+        "result": "Skips the Palace culture term.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82CCE9F8, 0x82CD4A8C, 0x82D2C008",
+        "function": "0x82CCE880, 0x82CD4798, 0x82D259E8",
+        "result": "Three war-declaration paths test the acting player's government word against 4 and select the refusal text at 0x8214CF64 instead of continuing. 0x82CCEA8C then calls 0x82D03388 with the pair.",
+        "confidence": "strong",
+        "qualification": "The surrounding conditions that reach each test and the helper's relation effect are not traced. No other declaration path was searched for."
+      },
+      {
+        "address": "0x82CDFE1C..0x82CDFE9C",
+        "function": "0x82CDDF08",
+        "result": "After storing a new government of 4, the command arm loops over the other non-Barbarian players. For each pair whose relation word at 0x830ED2D8 + 4*(8*player+other) is 0, it stores turn - 14 to both orders of the pair at 0x830ED1D8.",
+        "confidence": "candidate",
+        "qualification": "The pair timestamp's consumers are not traced. Relation 0 is the war request value in the nuclear record."
+      },
+      {
+        "address": "0x82CBF5EC, 0x82CC0120, 0x82CC0824",
+        "function": "0x82CBF570",
+        "result": "The AI unit filter returns 0x20 for a government word of 4 at its nuclear arm, and two later arms require a value other than 4.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82D01294..0x82D012A0",
+        "function": "0x82D00C78",
+        "result": "Adds one to the local trade weight r22 of the AI yield score.",
+        "confidence": "strong"
+      }
+    ],
+    "republic": [
+      {
+        "address": "0x82D15A30..0x82D15A80",
+        "function": "0x82D13978",
+        "result": "The Settlers production arm requires signed population above 2, or above 1 when the government word is 5 or cumulative UEA 45 is active.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82D15D60..0x82D15DA4",
+        "function": "0x82D13978",
+        "result": "Completion decrements city +0x03 once, then once more unless the government word is 5 or cumulative UEA 45 is active.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82CEC760..0x82CEC7AC",
+        "function": "0x82CEBC38",
+        "result": "The option producer compares population with 3, or 2 when the government word is 5 or cumulative UEA 45 is active.",
+        "confidence": "strong"
+      }
+    ],
+    "fundamentalism": [
+      {
+        "address": "0x82CF2270..0x82CF22A4",
+        "function": "0x82CF2230",
+        "result": "EffectiveUnitAttackLookup adds one to a nonzero signed definition attack at +0x40 when the government word is 6 and definition word +0x50 has none of mask 0x8087. The addition precedes the indexed Wonder 10 and UEA additions.",
+        "confidence": "strong",
+        "qualification": "The individual meanings of the five mask bits are not assigned here."
+      },
+      {
+        "address": "0x82CD9C6C, 0x82CD9D84",
+        "function": "0x82CD9970",
+        "result": "The combat breakdown removes and labels the same one-point term with the format string at 0x82156ED4.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82D14688..0x82D14690",
+        "function": "0x82D13978",
+        "result": "Branches past the Library and University science multiplier block at 0x82D14694..0x82D146E8. The cumulative UEA 4 Temple addition at 0x82D14650..0x82D1467C precedes the test and still applies.",
+        "confidence": "strong"
+      },
+      {
+        "address": "0x82CB5C08, 0x82CB5EB4",
+        "function": "0x82CB44E0",
+        "result": "The AI valuation tests the government word against 6 on two building arms and zeroes a local score on one.",
+        "confidence": "candidate"
+      }
+    ]
+  },
+  "aiSelection": {
+    "cityWeight": "0x82D13AA0..0x82D13B20 runs only in mode 0 for a player whose 0x82CD5A70 result is zero. It selects 25, 50, 75, 25, 25 and 100 for government words 1 through 6 and 50 otherwise, adjusts by 25 from 0x830E5250 + 128*player, and uses the result to set or clear city flag 0x2000.",
+    "aimTable": "0x82D1888C..0x82D18908 maps 0x830E5250 + 128*player values 0, 1, 2 and 3 to governments 3, 4, 4 and 2 and issues command 2 through 0x82CE1AD8 when the result differs from the current word.",
+    "chooser": "0x82CB6E48 builds a target government in r27 from technology and Wonder queries, forces 1 for the Barbarian player and issues command 2 through 0x82CE1950 at 0x82CBB1E4 when the target differs and the player holds a city.",
+    "qualification": "The meaning of the word at 0x830E5250 and the availability checks ahead of each request are not established."
+  },
+  "currentEvidence": {
+    "method": "Raw instruction windows read from the flat image pinned by image.json, located by a linear constant scan for the array base. One foreground read-only DumpMemoryWords query over 16 windows returned 336 words, all equal to the flat image. A narrow generated-code window at 0x82D15060..0x82D150E4 matched the Palace block.",
+    "entries": [
+      {
+        "role": "city yield branches",
+        "address": "0x82D14688, 0x82D14C44..0x82D14C80, 0x82D14F24, 0x82D15314..0x82D1536C, 0x82D15A60, 0x82D15D8C",
+        "confidence": "strong"
+      },
+      {
+        "role": "attack addition",
+        "address": "0x82CF2270..0x82CF22A4",
+        "confidence": "strong"
+      },
+      {
+        "role": "set-government command arm",
+        "address": "0x82CDFDF8..0x82CDFE9C",
+        "confidence": "strong"
+      }
+    ],
+    "qualification": "The canonical Ghidra listing defines only the entry of 0x82D13978, so its branches rest on raw words rather than decompilation."
+  },
+  "runtimeObservation": {
+    "status": "not-observed",
+    "qualification": "No government change, yield or combat result was observed at runtime."
+  },
+  "guards": [
+    "Do not treat the branch list as complete for computed or helper-mediated readers.",
+    "Do not infer that Anarchy stops culture; the selected clearing block leaves city +0x48 intact.",
+    "Do not describe the Communism or Democracy terms as final multipliers of 1.5; each adds a truncated half at one stage.",
+    "Do not assign names to 0x830ED4C4, 0x830ED1D8 or 0x830E5250 from this record.",
+    "Do not infer AI parity, save behavior or multiplayer agreement."
+  ],
+  "conclusion": "Government is one word per player at 0x830ED3D8 with values 0 through 6. The selected gameplay branches are: Anarchy clears four city yields but not culture; Monarchy doubles the Palace culture term; Communism adds half production and removes Temple and Cathedral culture; Democracy adds half Science and Gold, removes the Palace culture term and refuses war declarations; Republic lowers the Settlers population cost from two to one; Fundamentalism adds one attack to selected units and removes the Library and University science multiplier; Despotism alone skips the subtraction of the word at 0x830ECBC4 from its level word."
+}

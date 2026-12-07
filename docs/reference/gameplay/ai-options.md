@@ -356,8 +356,10 @@ event.
 
 The statistics are arrays with stride `0x80`, rebuilt by `0x82D11AD8`, which
 clears `0x830E5650` and `0x830E5AD0` for `0x480` bytes and counts again.
-`0x830E5AD0[p*0x80]` is the city count (capture uses cities plus 1 as a divisor
-at `0x82D1C61C`). `0x830E5650[p*0x80]` is settlement presence, indexed by the
+`0x830E5AD0[p*0x80]` is the sum, at the last rebuild, of the population bytes of the
+player's cities with population above zero (capture uses this word plus 1 as a
+divisor at `0x82D1C61C`; see
+[palace-culture-government.json](../../../manifests/palace-culture-government.json#/inputMeaning)). `0x830E5650[p*0x80]` is settlement presence, indexed by the
 Settlers class. It does not count every live unit; see
 [friendly-village-rewards.json](../../../manifests/friendly-village-rewards.json#/metricDefinitions/settlementPresence).
 No general alive flag is shown.

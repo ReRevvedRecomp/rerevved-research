@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "RVA-F-0425",
+  "topic": "great-person-threshold",
+  "status": "open",
+  "confidence": "strong",
+  "image": "image.json",
+  "question": "What consumes the owner accumulator at 0x830ED484 that cumulative UEA 23 increases, and what threshold and debit does that consumer apply?",
+  "scope": {
+    "functions": [
+      "0x82D13978",
+      "0x82D1EAB0",
+      "0x82E66488"
+    ],
+    "ranges": [
+      "0x82D155E4..0x82D15638",
+      "0x82D20A50..0x82D20AF4",
+      "0x82E66BC0..0x82E66C38"
+    ],
+    "boundary": "The credit, one Calendar threshold test and the debit in the creation function. Selection of the Great Person type, the city that receives it, and the same threshold expression at 0x82CE1474, 0x82CF5820, 0x82D0A534 and 0x82D1FE9C are not traced."
+  },
+  "dependencies": [
+    {
+      "topic": "city-culture-credit-destination",
+      "use": "Provides the accumulator transaction and the UEA 23 half term in CityUpdate."
+    },
+    {
+      "topic": "civilization-bonus-storage",
+      "use": "Provides the cumulative lookup and the retail placements of UEA 23."
+    }
+  ],
+  "credit": {
+    "baseline": "0x82D15608..0x82D15614 adds the city's culture local r18 to 0x830ED484 + 4*owner.",
+    "uea23": "0x82D15618..0x82D15634 queries cumulative UEA 23 for the owner and, when active, adds signed trunc(r18/2) to the same word.",
+    "granularity": "The half term is formed per city and per traversal, so a city with culture 1 adds nothing extra and odd values lose the half.",
+    "placements": "UEA 23 is the Greek Medieval and Roman Industrial entry of the retail table. The cumulative lookup keeps it active in every later era."
+  },
+  "threshold": {
+    "count": "0x830ED460 + 4*player, read at 0x82D20A7C and 0x82E66BD8",
+    "pace": "signed halfword at 0x830E8FFC, read at 0x82D20A80 and 0x82E66BE0",
+    "formula": "T = trunc(100 * (N + 3)^2 / (2 * (4 - K))), with N the count word and K the pace halfword",
+    "test": "0x82D20AB4..0x82D20ABC continues to the grant arm when the accumulator is at least T and, at 0x82D20AC0..0x82D20ACC, the player is not the Barbarian player.",
+    "zeroPaceValues": "With K = 0 the divisor is 8 and T is 112, 200, 312, 450, 612 and 800 for N = 0 through 5.",
+    "qualification": "The writers and the range of the pace halfword are not traced. A value of 4 would divide by zero and is assumed unreachable."
+  },
+  "debit": {
+    "function": "0x82E66488",
+    "result": "When the turn word at 0x8312B8DC is nonzero, 0x82E66BD8..0x82E66C20 subtracts the same T from the accumulator. 0x82E66C24..0x82E66C38 then increments the count word in either case.",
+    "qualification": "The remainder above T carries over. Other callers of the creation function and other increments of the count word are not traced."
+  },
+  "effectOfUea23": {
+    "result": "Each city credit rises from C to C + trunc(C/2). The threshold, the debit and the count are unchanged, so the bonus raises the credit rate by at most half and does not select their type. The number of turns saved depends on per-city truncation and on the remainder carried past each threshold.",
+    "qualification": "Other callers of the creation function, and whether their grants pass through this accumulator test, are not traced."
+  },
+  "currentEvidence": {
+    "method": "Raw instruction windows from the flat image pinned by image.json, located by a linear constant scan for the accumulator base. A foreground read-only DumpMemoryWords query returned equal words for 0x82D155F8..0x82D15648, 0x82D20A78..0x82D20AC8 and 0x82E66BD8..0x82E66C28.",
+    "entries": [
+      {
+        "role": "credit and UEA 23 half term",
+        "address": "0x82D15608..0x82D15634",
+        "confidence": "strong"
+      },
+      {
+        "role": "threshold test",
+        "address": "0x82D20A7C..0x82D20ABC",
+        "confidence": "strong"
+      },
+      {
+        "role": "debit and count increment",
+        "address": "0x82E66BD8..0x82E66C38",
+        "confidence": "strong"
+      }
+    ]
+  },
+  "runtimeObservation": {
+    "status": "not-observed",
+    "qualification": "No accumulator value or Great Person grant was observed at runtime."
+  },
+  "guards": [
+    "Do not describe UEA 23 as a lower threshold or as a chance.",
+    "Do not apply the half term to the civilization total; it truncates per city.",
+    "Do not assume the pace halfword is zero in scenarios.",
+    "Do not infer which Great Person appears."
+  ],
+  "conclusion": "Culture credited by each city accumulates per owner at 0x830ED484. The Calendar grants a Great Person when the total reaches 100*(N+3)^2 / (2*(4-K)) and the creation function increments N and, when the turn word at 0x8312B8DC is nonzero, subtracts that amount. Cumulative UEA 23 only adds half of each city's culture to the credit."
+}

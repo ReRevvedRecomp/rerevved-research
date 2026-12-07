@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "RVA-F-0424",
+  "topic": "palace-culture-government",
+  "status": "closed",
+  "confidence": "strong",
+  "image": "image.json",
+  "question": "How does CityUpdate 0x82D13978 compute the Palace contribution to city culture, and how does the owner's government enter it?",
+  "scope": {
+    "function": "0x82D13978",
+    "range": "0x82D15060..0x82D150EC",
+    "inputProducer": "0x82D11AD8, city loop 0x82D13370..0x82D13490",
+    "boundary": "One straight-line block and the producer of its per-player input. Later culture scaling at 0x82D152C0..0x82D152E4, display consumers and the designer's intent are outside this record."
+  },
+  "dependencies": [
+    {
+      "topic": "government-effects",
+      "use": "Provides the government array 0x830ED3D8 and its value map."
+    },
+    {
+      "topic": "city-culture-credit-destination",
+      "use": "Provides the culture local r18, its store to city +0x48 and the owner accumulator."
+    }
+  ],
+  "palaceTerm": {
+    "conditions": [
+      "0x82D15060..0x82D15068: bit 0x1 of the city building word saved in r22 must be set.",
+      "0x82D1506C..0x82D15070: the owner's government word saved in r23 must not equal 4.",
+      "0x82D15074..0x82D15084: city byte +0x00 must equal city byte +0x01."
+    ],
+    "input": "0x82D15088..0x82D15098 loads the signed word at 0x830E5AD0 + 128*owner.",
+    "clamp": "0x82D1509C..0x82D150C0 replaces a negative value with 0 and a value above 5 with 5.",
+    "multiplier": "0x82D150C4..0x82D150DC forms 1 plus 1 when the government word equals 2, and multiplies the clamped value by it.",
+    "store": "0x82D150E4..0x82D150EC adds the product to r18 and stores frame +0x78.",
+    "formula": "culture += clamp(S, 0, 5) * (2 if government == 2 else 1), only when the three conditions hold"
+  },
+  "inputMeaning": {
+    "producer": "The statistics rebuild 0x82D11AD8 clears 0x480 bytes at 0x830E5AD0 (0x82D13344..0x82D13350). For each city record with an owner other than -1 and signed population above zero, 0x82D133F4..0x82D13448 adds city byte +0x03 to the word at 128*owner.",
+    "result": "The row's first word is the sum of the owner's city populations at the last rebuild, not a count of cities.",
+    "otherWriters": "0x82CBC068..0x82CBC074, 0x82D23428..0x82D23430 and 0x82D237DC..0x82D237F4 adjust words of the same table by one.",
+    "qualification": "The single-step writers and the tile-indexed words of each row are not traced. A city record with population zero or below adds nothing."
+  },
+  "consequences": {
+    "typical": "A civilization with total population of five or more receives 5 culture in its original Palace city, 10 under Monarchy and 0 under Democracy.",
+    "small": "Below five total population the clamped value equals that population; the Monarchy multiplier still applies to it.",
+    "scaling": "These amounts are the term added to r18. An active indexed Wonder 9 doubles r18 at 0x82D15174..0x82D15190, and city halfword +0x3C bit 0x10 adds a half or a whole of r18 at 0x82D15194..0x82D152E4, so the Palace term is scaled with the rest of the city culture in such a city.",
+    "captured": "A Palace city held by a player other than its original owner receives nothing.",
+    "label": "The Palace record's own effect label states a fixed amount that differs from this arithmetic."
+  },
+  "democracyAssessment": {
+    "structure": "The Democracy exclusion is a dedicated comparison with the constant 4 inside the Palace condition chain. It shares no flag with another government, the neighboring values 3 and 5 are unaffected, and the Anarchy clearing block is a separate later path.",
+    "reading": "The form is that of a written rule rather than a corrupted comparison. The retail government descriptions mention Palace culture only for Monarchy, so the rule is undocumented.",
+    "qualification": "Static evidence cannot show what the designers intended. A source-level mistake that names the wrong government constant would compile to the same instructions."
+  },
+  "currentEvidence": {
+    "method": "Raw instruction windows from the flat image pinned by image.json. A foreground read-only DumpMemoryWords query returned equal words for 0x82D1504C..0x82D150F0 and 0x82D1340C..0x82D1345C. The generated code for 0x82D15060..0x82D150E4 carries the same instructions.",
+    "entries": [
+      {
+        "role": "Democracy comparison and skip",
+        "address": "0x82D1506C..0x82D15070",
+        "confidence": "strong"
+      },
+      {
+        "role": "Monarchy multiplier",
+        "address": "0x82D150C4..0x82D150DC",
+        "confidence": "strong"
+      },
+      {
+        "role": "population sum producer",
+        "address": "0x82D133F4..0x82D13448",
+        "confidence": "strong"
+      }
+    ]
+  },
+  "runtimeObservation": {
+    "status": "not-observed",
+    "qualification": "No city culture value was observed at runtime under any government."
+  },
+  "guards": [
+    "Do not call 0x830E5AD0 + 128*player a city count.",
+    "Do not describe the Palace term as a fixed amount.",
+    "Do not present the Democracy exclusion as a proven defect or as proven intent.",
+    "Do not infer the displayed culture breakdown from this block."
+  ],
+  "conclusion": "The Palace adds the owner's total city population, limited to 0 through 5, to its city's culture. Monarchy doubles the term. Democracy and a change of owner each remove it through explicit tests in the same condition chain."
+}

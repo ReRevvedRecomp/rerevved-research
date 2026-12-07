@@ -23,6 +23,7 @@ Pages are grouped in folders by system.
 - [Combat loss protection](gameplay/combat-loss-protection.md) - which battles are protected, ratio rules by turn, the Catapult guarantee and survival.
 - [Nuclear actions](gameplay/nuclear-actions.md) - AI unit production and launch checks, interception that depends on a condition, damage, missile consumption and effect limits.
 - [Civilization Unique Abilities](gameplay/civilization-bonuses.md) - leaders, UAs and cumulative 16 by 4 UEAs.
+- [Governments](gameplay/governments.md) - the government word, every selected branch on it with exact arithmetic, Palace culture and AI use.
 - [AI settings and behavior](gameplay/ai-options.md) - how the AI decides, how many AI civilizations play and at what difficulty, eliminating AI civilizations and Always at War.
 - [City growth and population bonuses](gameplay/city-growth.md) - thresholds, carryover and Gold and Irrigation rewards.
 - [City population cap](gameplay/city-population-cap.md) - the native size limit of 31, what extra citizens produce, the unassigned citizen histogram and hook points for a larger cap.

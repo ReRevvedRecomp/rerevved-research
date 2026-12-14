@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "RVA-F-0426",
+  "topic": "skinned-upload-volatile-data",
+  "status": "closed",
+  "confidence": "strong",
+  "image": "image.json",
+  "question": "When does the skinned geometry uploader 0x8250D298 return without packing, and why does it pack the fur geometry of a leader head again on every call?",
+  "scope": {
+    "functions": [
+      "0x8250D298",
+      "0x8252BB60",
+      "0x8253A9B0",
+      "0x82DC1E68",
+      "0x82DC3210",
+      "0x82E10C58",
+      "0x82E11388"
+    ],
+    "fields": "Geometry +0xB8 data, +0xBC skin and +0xD0 shader declaration. Data u16 +0x34: high nibble consistency (0x4000 static, 0x8000 volatile), low 12 bits dirty mask. Partition +0x28 buffer set. Buffer set +0x18 stream count, +0x20 stream array, +0x2C index buffer.",
+    "notCovered": "The body of the pack call through declaration vtable +0x68, the index builder 0x8252E430, the collector 0x821C8210, the callers that reach 0x8253A9B0 through its pointer cells, how many times a frame they do so, and what the update loop writes."
+  },
+  "dependencies": [
+    {
+      "topic": "native-renderer-skin-mode-state",
+      "use": "geometry +184 data and +188 skin, the consistency nibble of data +52, and the forced upload call at 0x8250FEE0"
+    }
+  ],
+  "currentEvidence": {
+    "imageIdentity": "image.json#/analysisProgram, flat SHA256 5C7A8C3AD9B6A9D39CC9BBF3DA5AB23015A568C65C723D298F846086324C4680, base 0x82000000. Existing mapped-program and thunk qualifications remain.",
+    "method": "Foreground read-only runs of ghidra/DumpMemoryWords.java, ghidra/FindDirectCallers.java, ghidra/FindPointerValues.java and ghidra/DumpReferences.java. All 1774 dumped words equal the words at the same addresses in the pinned flat image. The mapped listing stops after the save thunk call in 0x8250D298, so instructions were decoded from those words. The decoded mnemonics equal the instruction sequence of the recompiled copies for all 208 words of 0x8250D298, 18 of 0x8252BB60, 92 of 0x82DC1E68, 76 of 0x82DC3210, 248 of 0x82E10C58, the first 128 of 0x82E11388 and the first 87 of 0x8253A9B0.",
+    "uploader": {
+      "confidence": "strong",
+      "arguments": "r3 renderer, r4 buffer set, r5 data, r6 skin, r7 partition, r8 shader declaration, low byte of r9 force. They are saved in r16, r31, r22, r17, r23, r19 and r30 at 0x8250D2A4 through 0x8250D2BC.",
+      "nullReturn": "A null buffer set or null data returns 0 (0x8250D2C0 through 0x8250D2CC, target 0x8250D5CC).",
+      "bufferTest": "0x8250D2D4 calls 0x8252BB60 with the buffer set. That function returns 1 only when count +0x18 is nonzero and each of the count words of array +0x20 is nonzero (0x8252BB60 through 0x8252BBA4).",
+      "earlyReturn": "With the force byte zero and the buffer test nonzero, 0x8250D2F0 through 0x8250D2FC read data u16 +0x34, keep the high nibble and branch to 0x8250D5C0 (return 1) only when it equals 0x4000. This is the only test of the data's state before the pack path at 0x8250D300.",
+      "dirtyMask": "0x8250D3E0 through 0x8250D3FC take the low 12 bits of data +0x34 as the dirty mask and replace it with 0xFFF when the high nibble equals 0x8000 or the force byte is set. 0x8250D484 also sets 0xFFF when the buffer test failed or the declaration's stream count differs from buffer set +0x18.",
+      "streamLoop": "The stream count is declaration +0xC, or 1 without a declaration (0x8250D3CC through 0x8250D3DC). When the mask has a bit other than 0x10, the loop 0x8250D4CC through 0x8250D530 calls declaration vtable +0x68 once for each stream (0x8250D518) with r4 data, r5 skin, r6 partition, r7 the mask, r8 the existing word of array +0x20 or 0, and r9 the stream index. A zero result returns 0.",
+      "indexStep": "When the mask has bit 0x10 or 0x20, 0x8250D570 calls 0x8252E430 with renderer +0x56C, partition +0x14, a count derived from partition u16 +0x1E and +0x22, the existing word of buffer set +0x2C, and (data +0x34 shifted right 14) OR 0x100. A result that differs from the existing word replaces buffer set +0x2C after 0x8252BC58 (0x8250D58C through 0x8250D594).",
+      "callers": "FindDirectCallers (raw bl words, cap 64, not truncated) reports two: 0x8253AA44 in 0x8253A9B0 with r9 = 0, and 0x8250FEE0 in 0x8250FE00 with r9 = 1 (0x8250FED8)."
+    },
+    "preparer": {
+      "confidence": "strong",
+      "function": "0x8253A9B0",
+      "condition": "A null geometry in r4 skips the call. When receiver word +0x38 is nonzero, the call is made only when the high nibble of data +0x34 equals 0x8000 and the partition in r5 is nonnull (0x8253A9D4 through 0x8253A9F8).",
+      "call": "With a partition, 0x8253AA1C through 0x8253AA44 pass receiver +0x18, partition +0x28, geometry +0xB8, geometry +0xBC, the partition, geometry +0xD0 and r9 = 0 to 0x8250D298. A null word at geometry +0xD0 is first filled through 0x823E31B0 (0x8253AA08 through 0x8253AA18). Without a partition the call goes to 0x8250CE70 instead (0x8253AA4C through 0x8253AA58).",
+      "reach": "FindDirectCallers reports no bl to 0x8253A9B0. FindPointerValues reports its address in six word cells: 0x82047BF4, 0x82048FDC, 0x82049FCC, 0x8205933C, 0x8205A184 and 0x82180268. DumpReferences also reports a jump from 0x8251DE00."
+    },
+    "furObjects": {
+      "confidence": "strong",
+      "setup": "0x82DC1E68 stores the address of a 26 byte string at 0x82130300 (SHA256 04F87A77F1A0C07F40E9B5400F1FDD8CCBF95DB7F10C57761A9EECDF01869575, an effect name for leader head fur) in its stack frame and passes stack records that point to it, with word +0xC0 of its r4 argument as receiver, to 0x821C8210 (0x82DC1E84 through 0x82DC1EC0). For each word of the array that call leaves at stack +0x64 through +0x68 it calls 0x82D3DBA0 with size 0x2C (0x82DC1EF8), calls 0x82E11388 with the new object in r3 and the array word, or 0 when the type test 0x821CAA40 fails, in r4 (0x82DC1F08 through 0x82DC1F3C), and appends the object to the array at r3 +0x140, whose first and end words are +0x144 and +0x148 (0x82DC1F48 through 0x82DC1FAC).",
+      "builder": "0x82E11388 stores r4 at object +0 (0x82E113A8), stores byte 0x3F at data +0x36 (0x82E113C0), and replaces the high nibble of data +0x34 with 0x8000 (0x82E113C4 through 0x82E113D4). The data pointer is word +0xB8 of r4.",
+      "update": "0x82DC3210 calls 0x82E10C58 for each word between its r31 +0x144 and +0x148 with a float from its stack frame in f1 (0x82DC3308 through 0x82DC3330). 0x82E10C58 compares f1 with the float at 0x8211B944, whose word is 0x00000000, and branches to its exit at 0x82E11028 when f1 is not greater (0x82E10C70 through 0x82E10C84). Otherwise a loop runs once for each count in data u16 +0xC (0x82E11004 through 0x82E11010) and 0x82E1101C through 0x82E11024 then OR 0xFFF into data +0x34. FindDirectCallers reports one caller each for 0x82E10C58 (0x82DC3324) and 0x82E11388 (0x82DC1F3C)."
+    },
+    "runtimeObservation": {
+      "status": "observed",
+      "locator": "runtime:mesh_buffer_reuse",
+      "observed": "2026-12-13, one session of the recompiled title with a leader head that has fur on screen.",
+      "result": "A counter at 0x8250D2F0, keyed by the data address that 0x82E10C58 last received at 0x82E10C74, read 64 first arrivals after an update call and 1196 later arrivals with the same data, buffer set and declaration before the next update call: 18.7 later arrivals for each first one.",
+      "qualification": "0x8250D2F0 is reached only with the force byte zero and the buffer test nonzero, so each arrival is an unforced call that found every stream present. The counter is part of a default-on title feature, not a default-off probe, and it does not time or count the pack calls."
+    },
+    "qualification": "The claim that every call packs rests on the mask value and the two tests on it. This record does not decode the vtable +0x68 target or 0x8252E430, so it does not show whether a call allocates a buffer or writes into the existing one. The match between the array filled in 0x82DC1E68 and the array read in 0x82DC3210 rests on equal offsets, not on a shown common object."
+  },
+  "guards": [
+    "Do not infer that the pack call allocates a new buffer on each call.",
+    "Do not infer the number of draws or passes in a frame from this record.",
+    "Do not treat the early return as a test of the dirty mask: mutable data with a zero mask still runs the path after 0x8250D300.",
+    "Do not attribute a frame time cost to this path from the arrival counts."
+  ],
+  "falsification": "A different word at any cited address, a store that clears the 0x8000 nibble of fur data between calls, or a pack target that returns without work when the data is unchanged would change the conclusion.",
+  "conclusion": "0x8250D298 returns without packing only for static data whose buffer set has every stream present, on an unforced call. 0x82E11388 marks the data of each leader head fur object volatile, so every call from 0x8253A9B0 runs the stream loop with a full dirty mask and the index step, whether or not 0x82E10C58 changed the data since the previous call."
+}

@@ -83,6 +83,7 @@ Pages are grouped in folders by system.
 - [Native renderer shader constants](rendering/native-renderer-shader-constants.md) -
   writers, stage shadows and unknown consumers.
 - [Native renderer shader generation](rendering/native-renderer-shader-generation.md) - how scene shaders are compiled at run time, descriptor fields, skin modes and water shader identity.
+- [Skinned geometry upload](rendering/skinned-geometry-upload.md) - when vertex and index data of a skinned model is copied to device buffers, the data states, and why leader head fur is copied on every call.
 - [Native renderer shader refusals](rendering/native-renderer-shader-refusals.md) - the 67 refused shader stages, the video decoder bank and what each refusal class means.
 - [Native renderer user pointer draws](rendering/native-renderer-up-draw-reservation.md) - ring space reservation, copies and device field updates for GFx UP draws, and the effects a replacement must keep.
 - [Native renderer tiling workers](rendering/native-renderer-tiling-workers.md) - how Begin, End and the worker threads hand recorded commands to each tile, and the open `0x8A` and `0x8C` questions.
